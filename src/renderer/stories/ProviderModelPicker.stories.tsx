@@ -1,4 +1,5 @@
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
+import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { STORY_AGENT_STATUS, STORY_MODELS } from "./fixtures";
@@ -204,6 +205,30 @@ export const OpenCodeLocalModels: Story = {
 const openCodeStatus = {
   ...STORY_AGENT_STATUS,
   providers: [{ id: "opencode" as const, state: "available" as const, version: "1.18.27", message: null }],
+};
+
+export const PinnedDuplicateNames: Story = {
+  render: () => {
+    const [pinned, setPinned] = createSignal(["opencode:mistral/glm", "opencode:zai/glm", "opencode:zai/other"]);
+    return (
+      <ProviderModelPicker
+        provider="opencode"
+        value="mistral/glm"
+        agentStatus={openCodeStatus}
+        modelOptions={openCodeCatalog([
+          ["mistral/glm", "Mistral Vibe/GLM-5.3"],
+          ["zai/glm", "Z.AI/GLM-5.3"],
+          ["zai/other", "Z.AI/Other Model"],
+        ])}
+        pinnedModels={pinned()}
+        onTogglePin={(provider, id) => {
+          const key = `${provider}:${id}`;
+          setPinned((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
+        }}
+        onChange={fn()}
+      />
+    );
+  },
 };
 
 const customProviders = [

@@ -132,6 +132,9 @@ export const messages = {
     "Estos modelos no funcionan con «Solo espacio de trabajo» en Windows y Linux. Para usarlos, cambia «Acceso» en los ajustes del agente.",
   "provider.picker.olderModels": "Modelos anteriores",
   "provider.picker.olderModelsList": "Modelos anteriores de {name}",
+  "provider.picker.pinned": "Fijados",
+  "provider.picker.pinModel": "Fijar {name}",
+  "provider.picker.unpinModel": "Dejar de fijar {name}",
   "provider.picker.noModels":
     "Aquí no se muestran modelos de {name}. Si están desactivados, un administrador puede activarlos en Ajustes del servidor > Proveedores > {name} > Modelos.",
   "provider.picker.endpointModelsInCustom":

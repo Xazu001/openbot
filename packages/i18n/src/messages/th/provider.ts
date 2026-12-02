@@ -120,6 +120,9 @@ export const messages = {
     "โมเดลเหล่านี้ใช้กับ เฉพาะเวิร์กสเปซ บน Windows และ Linux ไม่ได้ หากต้องการใช้ ให้เปลี่ยนสิทธิ์ในการตั้งค่าเอเจนต์",
   "provider.picker.olderModels": "โมเดลรุ่นเก่า",
   "provider.picker.olderModelsList": "โมเดล {name} รุ่นเก่า",
+  "provider.picker.pinned": "ปักหมุดแล้ว",
+  "provider.picker.pinModel": "ปักหมุด {name}",
+  "provider.picker.unpinModel": "เลิกปักหมุด {name}",
   "provider.picker.noModels":
     "ไม่มีโมเดล {name} แสดงที่นี่ หากโมเดลถูกปิดอยู่ ผู้ดูแลเปิดได้ใน การตั้งค่าเซิร์ฟเวอร์ > ผู้ให้บริการ > {name} > โมเดล",
   "provider.picker.endpointModelsInCustom": "{name} ใช้งานปลายทางแบบกำหนดเองของคุณ โมเดลของปลายทางเหล่านี้อยู่ในแท็บ กำหนดเอง",

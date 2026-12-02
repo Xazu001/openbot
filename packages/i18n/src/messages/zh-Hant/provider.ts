@@ -128,6 +128,9 @@ export const messages = {
     "在 Windows 和 Linux 上，這些模型無法以「僅工作區」執行。要使用它們，請在助手設定中更改「權限」。",
   "provider.picker.olderModels": "舊版模型",
   "provider.picker.olderModelsList": "舊版 {name} 模型",
+  "provider.picker.pinned": "已固定",
+  "provider.picker.pinModel": "固定 {name}",
+  "provider.picker.unpinModel": "取消固定 {name}",
   "provider.picker.noModels":
     "這裡沒有顯示 {name} 模型。如果它們已關閉，管理員可以在「伺服器設定 > 供應商 > {name} > 模型」中開啟它們。",
   "provider.picker.endpointModelsInCustom": "{name} 執行你的自定義端點。它們的模型在「自定義」分頁中。",

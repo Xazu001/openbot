@@ -133,6 +133,9 @@ export const messages = {
     "Diese Modelle funktionieren unter Windows und Linux nicht mit „Nur Arbeitsbereich“. Ändere dafür „Zugriff“ in den Agenteneinstellungen.",
   "provider.picker.olderModels": "Ältere Modelle",
   "provider.picker.olderModelsList": "Ältere {name}-Modelle",
+  "provider.picker.pinned": "Angepinnt",
+  "provider.picker.pinModel": "{name} anpinnen",
+  "provider.picker.unpinModel": "{name} lösen",
   "provider.picker.noModels":
     "Hier werden keine Modelle von {name} angezeigt. Wenn sie ausgeschaltet sind, kann ein Administrator sie unter Servereinstellungen > Anbieter > {name} > Modelle einschalten.",
   "provider.picker.endpointModelsInCustom":

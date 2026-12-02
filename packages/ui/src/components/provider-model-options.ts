@@ -190,13 +190,20 @@ export function pickerModels(
     });
 }
 
+export function pickerModelMatches(model: PickerModel, search: string): boolean {
+  return `${model.service} ${model.name}`.toLowerCase().includes(search.trim().toLowerCase());
+}
+
+export function pickerModelServiceName(model: PickerModel): string {
+  return model.provider === "acp" ? groupLabel(model.service) : model.service;
+}
+
 export function groupPickerModels(models: PickerModel[], search: string): PickerModelGroup[] {
-  const query = search.trim().toLowerCase();
   const groups = new Map<string, PickerModelGroup>();
   const tiers = new Map<string, number>();
   for (const model of models) {
-    if (!`${model.service} ${model.name}`.toLowerCase().includes(query)) continue;
-    const name = model.provider === "acp" ? groupLabel(model.service) : model.service;
+    if (!pickerModelMatches(model, search)) continue;
+    const name = pickerModelServiceName(model);
     const group = groups.get(model.service) ?? { name, models: [] };
     group.models.push(model);
     groups.set(model.service, group);

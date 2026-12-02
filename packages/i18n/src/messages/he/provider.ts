@@ -126,6 +126,9 @@ export const messages = {
     "המודלים האלה לא עובדים עם „סביבת עבודה בלבד” ב-Windows וב-Linux. כדי להשתמש בהם, שנו את „הרשאות” בהגדרות הסוכן.",
   "provider.picker.olderModels": "מודלים ישנים",
   "provider.picker.olderModelsList": "מודלים ישנים של {name}",
+  "provider.picker.pinned": "מוצמדים",
+  "provider.picker.pinModel": "הצמדת {name}",
+  "provider.picker.unpinModel": "ביטול הצמדת {name}",
   "provider.picker.noModels":
     "לא מוצגים כאן מודלים של {name}. אם הם כבויים, מנהל יכול להפעיל אותם בהגדרות השרת ← ספקים ← {name} ← מודלים.",
   "provider.picker.endpointModelsInCustom":

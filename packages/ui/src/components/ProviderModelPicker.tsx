@@ -37,6 +37,8 @@ import {
   Layers,
   Listbox,
   Lock,
+  Pin,
+  PinOff,
   Plus,
   Popover,
   Progress,
@@ -66,6 +68,8 @@ import {
   isCustomModel,
   type PickerModel,
   type PickerModelGroup,
+  pickerModelMatches,
+  pickerModelServiceName,
   pickerModels,
   providerAvailability,
   providerTurnedOff,
@@ -104,6 +108,8 @@ interface ProviderModelPickerProps {
   accountUsage?: AccountUsage | null | undefined;
   workspaceOnly?: boolean | undefined;
   foreignProvider?: ForeignProviderId | undefined;
+  pinnedModels?: readonly string[] | undefined;
+  onTogglePin?: ((provider: AgentProviderId, modelId: string) => void) | undefined;
   onChange: (
     model: AgentModelId,
     provider: AgentProviderId,
@@ -827,14 +833,41 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                   return model ? pickerModelKey(model) : props.value;
                 };
                 const searching = () => search().trim() !== "";
+                const pinnedKeys = createMemo(() => new Set(props.pinnedModels ?? []));
                 const older = createMemo(() =>
-                  models().filter((model) => model.listing === "older" && model !== selected()),
+                  models().filter(
+                    (model) =>
+                      model.listing === "older" && model !== selected() && !pinnedKeys().has(pickerModelKey(model)),
+                  ),
                 );
                 const main = createMemo(() =>
                   models().filter((model) => model.listing !== "older" || model === selected()),
                 );
                 const folds = () => !searching() && older().length > 0 && main().length > 0;
-                const groups = createMemo(() => groupPickerModels(folds() ? main() : models(), search()));
+                const pinnedModels = createMemo(() => {
+                  const listed = models();
+                  return (props.pinnedModels ?? []).flatMap((key) => {
+                    const model = listed.find((candidate) => pickerModelKey(candidate) === key);
+                    return model ? [model] : [];
+                  });
+                });
+                const pinnedNameServices = createMemo(() => {
+                  const services = new Map<string, Set<string>>();
+                  for (const model of pinnedModels()) {
+                    const name = displayModelName(model.name, model.id);
+                    const names = services.get(name) ?? new Set<string>();
+                    names.add(pickerModelServiceName(model) || agentProviderName(model.provider));
+                    services.set(name, names);
+                  }
+                  return services;
+                });
+                const groups = createMemo(() => {
+                  const pinned = pinnedModels().filter((model) => pickerModelMatches(model, search()));
+                  if (!pinned.length) return groupPickerModels(folds() ? main() : models(), search());
+                  const keys = new Set(pinnedModels().map(pickerModelKey));
+                  const rest = (folds() ? main() : models()).filter((model) => !keys.has(pickerModelKey(model)));
+                  return [{ name: t("provider.picker.pinned"), models: pinned }, ...groupPickerModels(rest, search())];
+                });
                 const olderGroups = createMemo(() => (folds() && showOlder() ? groupPickerModels(older(), "") : []));
                 const ownsSelection = () =>
                   provider === CUSTOM_RAIL
@@ -864,46 +897,85 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                       renderItem={(item) => {
                         const model = item.rawValue;
                         const isSelected = () => selectedKey() === pickerModelKey(model);
+                        const isPinned = () => pinnedKeys().has(pickerModelKey(model));
+                        const modelName = () => displayModelName(model.name, model.id);
+                        const pinnedNote = () =>
+                          isPinned() && (pinnedNameServices().get(modelName())?.size ?? 0) > 1
+                            ? pickerModelServiceName(model) || agentProviderName(model.provider)
+                            : undefined;
+                        const shownName = () => {
+                          const note = pinnedNote();
+                          return note ? `${modelName()} (${note})` : modelName();
+                        };
                         const settings = () =>
                           fixedModelSettingsText(fixedModelSettings(modelOption(model.provider, model.id)), t);
-                        const label = () =>
-                          [displayModelName(model.name, model.id), settings()].filter(Boolean).join(", ");
+                        const label = () => [shownName(), settings()].filter(Boolean).join(", ");
                         return (
-                          <Listbox.Item
-                            as="button"
-                            item={item}
-                            type="button"
-                            class={["provider-model-option", { "provider-model-option-selected": isSelected() }]}
-                            aria-label={spentLabel(
-                              model.id === railDefaultModel(provider)
-                                ? t("provider.picker.defaultModelLabel", { name: label() })
-                                : label(),
-                              spentWindow(provider, accountId(), model.id),
-                            )}
-                            disabled={!modelEnabled(model)}
-                            onClick={() => {
-                              if (!isSelected()) selectModel(model, accountId(), key);
-                            }}
-                          >
-                            <span class="provider-model-option-name">
-                              <span>{displayModelName(model.name, model.id)}</span>
-                              <Show when={settings()}>
-                                {(text) => <span class="provider-model-option-settings">{text()}</span>}
+                          <div class="provider-model-option-row">
+                            <Listbox.Item
+                              as="button"
+                              item={item}
+                              type="button"
+                              class={["provider-model-option", { "provider-model-option-selected": isSelected() }]}
+                              aria-label={spentLabel(
+                                model.id === railDefaultModel(provider)
+                                  ? t("provider.picker.defaultModelLabel", { name: label() })
+                                  : label(),
+                                spentWindow(provider, accountId(), model.id),
+                              )}
+                              disabled={!modelEnabled(model)}
+                              onClick={() => {
+                                if (!isSelected()) selectModel(model, accountId(), key);
+                              }}
+                            >
+                              <span class="provider-model-option-name">
+                                <span>
+                                  {modelName()}
+                                  <Show when={pinnedNote()}>
+                                    {(note) => <span class="provider-model-option-provider"> ({note()})</span>}
+                                  </Show>
+                                </span>
+                                <Show when={settings()}>
+                                  {(text) => <span class="provider-model-option-settings">{text()}</span>}
+                                </Show>
+                                <Show when={model.free}>
+                                  <small>{t("provider.model.free")}</small>
+                                </Show>
+                                <Show when={model.listing === "new"}>
+                                  <small>{t("provider.model.new")}</small>
+                                </Show>
+                                <Show when={model.id === railDefaultModel(provider)}>
+                                  <small>{t("provider.model.default")}</small>
+                                </Show>
+                              </span>
+                              <Show when={isSelected()}>
+                                <CheckIcon />
                               </Show>
-                              <Show when={model.free}>
-                                <small>{t("provider.model.free")}</small>
-                              </Show>
-                              <Show when={model.listing === "new"}>
-                                <small>{t("provider.model.new")}</small>
-                              </Show>
-                              <Show when={model.id === railDefaultModel(provider)}>
-                                <small>{t("provider.model.default")}</small>
-                              </Show>
-                            </span>
-                            <Show when={isSelected()}>
-                              <CheckIcon />
+                            </Listbox.Item>
+                            <Show when={props.onTogglePin}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                class="provider-model-pin"
+                                aria-label={
+                                  isPinned()
+                                    ? t("provider.picker.unpinModel", { name: shownName() })
+                                    : t("provider.picker.pinModel", { name: shownName() })
+                                }
+                                aria-pressed={isPinned() ? "true" : "false"}
+                                data-pinned={isPinned() ? "" : undefined}
+                                onKeyDown={(event) => event.stopPropagation()}
+                                onClick={() => {
+                                  props.onTogglePin?.(model.provider, model.id);
+                                }}
+                              >
+                                <Show when={isPinned()} fallback={<Pin aria-hidden="true" />}>
+                                  <PinOff aria-hidden="true" />
+                                </Show>
+                              </Button>
                             </Show>
-                          </Listbox.Item>
+                          </div>
                         );
                       }}
                     />

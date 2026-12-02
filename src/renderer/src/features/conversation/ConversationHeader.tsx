@@ -5,6 +5,7 @@ import {
   type AgentReasoningEffort,
   agentNextProviderAccountId,
   DEFAULT_PROVIDER_ACCOUNT_ID,
+  LOCAL_SERVER_ID,
   providerDisplayName,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
@@ -16,6 +17,7 @@ import { DRAFT_THREAD_ID, MAIN_THREAD_ID } from "@openbot/ui/features/conversati
 import { Show } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { useConversationViewScope } from "./conversation-scope";
+import { togglePinnedModel, usePinnedModels } from "./pinned-models-preference";
 
 const loadAgentSettingsPanel = () => import("./AgentSettingsPanel");
 
@@ -51,6 +53,8 @@ export function ConversationHeader() {
     startNewThread,
   } = useConversationViewScope();
   const runningThreads = () => props.threads?.running ?? 0;
+  const serverId = () => props.server?.id ?? LOCAL_SERVER_ID;
+  const pinnedModels = usePinnedModels(serverId);
   const openMainChat = () => {
     const header = props.threads?.header;
     return header && sideThreadOpen() ? () => header.onOpen(MAIN_THREAD_ID) : undefined;
@@ -156,6 +160,8 @@ export function ConversationHeader() {
         onChange: (model, provider, accountId, effort) =>
           void selectAndConfirmModel(model, provider, accountId, effort),
         onReasoningEffortChange: (effort) => void selectAndConfirmReasoning(effort),
+        pinnedModels: pinnedModels(),
+        onTogglePin: (provider, modelId) => togglePinnedModel(serverId(), provider, modelId),
         fastMode: fastMode(),
         ultrafast: ultrafast(),
         onFastModeChange: fastModeChange(),
